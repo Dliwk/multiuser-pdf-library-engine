@@ -13,7 +13,7 @@ dependencies = [
     "scikit-learn",
     "pymorphy3",
     "python-jose[cryptography]",
-    "passlib[bcrypt]",
+    "bcrypt",
     "python-multipart",
     "jinja2",
     "pydantic-settings",
