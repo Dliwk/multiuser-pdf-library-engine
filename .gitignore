@@ -1,0 +1,10 @@
+__pycache__/
+.vscode/
+*.pyc
+.venv/
+.env
+.env.local
+storage/*
+!storage/.gitkeep
+.ruff_cache/
+result
