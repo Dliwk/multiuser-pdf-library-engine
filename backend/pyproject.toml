@@ -3,7 +3,7 @@ name = "pdf-engine"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi",
+    "fastapi>=0.115,<0.116",  # fixes file upload menu in /docs
     "uvicorn[standard]",
     "sqlalchemy",
     "psycopg[binary]",
