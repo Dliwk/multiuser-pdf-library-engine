@@ -8,7 +8,9 @@ from app.auth.deps import get_current_user
 from app.config import settings
 from app.db import get_db
 from app.models import Document, User
+from app.queue import task_queue
 from app.schemas import DocumentOut
+from app.worker.tasks import process_document
 
 router = APIRouter(prefix="/documents")
 
@@ -36,6 +38,7 @@ def upload(
         with open(os.path.join(user_dir, f"{doc.id}.pdf"), "wb") as f:
             f.write(data)
 
+        task_queue.enqueue(process_document, doc.id)
         result.append(doc)
 
     return result
