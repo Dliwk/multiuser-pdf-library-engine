@@ -15,6 +15,13 @@ class UserOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class SearchResult(BaseModel):
+    document_id: int
+    filename: str
+    page_no: int
+    text: str
+
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"

@@ -3,15 +3,18 @@ from fastapi import Depends, FastAPI
 from app.auth.deps import get_current_user
 from app.db import Base, engine
 from app.models import User
-from app.routes import auth_routes, documents
+from app.routes import auth_routes, documents, search
 from app.schemas import UserOut
+from app.search import ensure_search_index
 
 app = FastAPI(title="PDF Library Engine")
 
 Base.metadata.create_all(bind=engine)
+ensure_search_index()
 
 app.include_router(auth_routes.router)
 app.include_router(documents.router)
+app.include_router(search.router)
 
 
 @app.get("/health")
