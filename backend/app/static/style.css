@@ -1,0 +1,86 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  color: #222;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: #f3f3f3;
+  border-bottom: 1px solid #ddd;
+}
+
+.logo {
+  font-weight: bold;
+  text-decoration: none;
+  color: #222;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+main {
+  max-width: 900px;
+  margin: 24px auto;
+  padding: 0 24px;
+}
+
+form label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+form input {
+  display: block;
+  margin-top: 4px;
+  padding: 6px;
+  min-width: 240px;
+}
+
+.inline {
+  display: inline;
+}
+
+.upload, .search {
+  margin-bottom: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.error {
+  color: #b00;
+}
+
+.results {
+  list-style: none;
+  padding: 0;
+}
+
+.results li {
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.meta {
+  font-size: 0.85em;
+  color: #666;
+}
+
+.fragment {
+  margin-top: 4px;
+}

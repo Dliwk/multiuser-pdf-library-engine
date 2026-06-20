@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PDF Library{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a href="/dashboard" class="logo">PDF Library</a>
+    {% if user %}
+    <nav>
+      <a href="/dashboard">Documents</a>
+      <a href="/search">Search</a>
+      <form action="/logout" method="post" class="inline">
+        <span>{{ user.username }}</span>
+        <button type="submit">Logout</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

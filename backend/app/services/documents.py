@@ -1,0 +1,63 @@
+import os
+
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.models import Chunk, Document, User
+from app.queue import task_queue
+from app.worker.tasks import process_document
+
+
+def _path(user_id: int, doc_id: int) -> str:
+    return os.path.join(settings.storage_dir, str(user_id), f"{doc_id}.pdf")
+
+
+def save_document(db: Session, user: User, filename: str, data: bytes) -> Document:
+    doc = Document(user_id=user.id, filename=filename, size=len(data))
+    db.add(doc)
+    db.commit()
+    db.refresh(doc)
+
+    user_dir = os.path.join(settings.storage_dir, str(user.id))
+    os.makedirs(user_dir, exist_ok=True)
+    with open(_path(user.id, doc.id), "wb") as f:
+        f.write(data)
+
+    task_queue.enqueue(process_document, doc.id)
+    return doc
+
+
+def list_documents(db: Session, user: User) -> list[Document]:
+    return list(
+        db.scalars(
+            select(Document)
+            .where(Document.user_id == user.id)
+            .order_by(Document.created_at.desc())
+        ).all()
+    )
+
+
+def get_document(db: Session, user: User, doc_id: int) -> Document | None:
+    doc = db.get(Document, doc_id)
+    if doc is None or doc.user_id != user.id:
+        return None
+    return doc
+
+
+def remove_document(db: Session, user: User, doc_id: int) -> bool:
+    doc = get_document(db, user, doc_id)
+    if doc is None:
+        return False
+    db.execute(delete(Chunk).where(Chunk.document_id == doc.id))
+    db.delete(doc)
+    db.commit()
+    path = _path(user.id, doc_id)
+    if os.path.exists(path):
+        os.remove(path)
+    return True
+
+
+def document_file(user: User, doc_id: int) -> str | None:
+    path = _path(user.id, doc_id)
+    return path if os.path.exists(path) else None

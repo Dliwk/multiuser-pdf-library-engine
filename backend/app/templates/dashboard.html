@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<h1>Documents</h1>
+
+<form action="/dashboard/upload" method="post" enctype="multipart/form-data" class="upload">
+  <input type="file" name="files" accept="application/pdf" multiple required>
+  <button type="submit">Upload</button>
+</form>
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>Size</th><th>Status</th><th>Pages</th><th>Uploaded</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for d in documents %}
+    <tr data-id="{{ d.id }}">
+      <td>{{ d.filename }}</td>
+      <td>{{ d.size | filesize }}</td>
+      <td class="status">{{ d.status }}</td>
+      <td>{{ d.page_count if d.page_count is not none else "" }}</td>
+      <td>{{ d.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>
+        <a href="/dashboard/download/{{ d.id }}">Download</a>
+        <form action="/dashboard/delete/{{ d.id }}" method="post" class="inline">
+          <button type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No documents yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script src="/static/app.js"></script>
+{% endblock %}
