@@ -1,3 +1,4 @@
+import logging
 import os
 
 from sqlalchemy import delete, select
@@ -7,6 +8,8 @@ from app.config import settings
 from app.models import Chunk, Document, User
 from app.queue import task_queue
 from app.worker.tasks import process_document
+
+logger = logging.getLogger(__name__)
 
 
 def _path(user_id: int, doc_id: int) -> str:
@@ -24,7 +27,9 @@ def save_document(db: Session, user: User, filename: str, data: bytes) -> Docume
     with open(_path(user.id, doc.id), "wb") as f:
         f.write(data)
 
+    logger.info("user %s uploaded document %s (%s, %s bytes)", user.id, doc.id, filename, len(data))
     task_queue.enqueue(process_document, doc.id)
+    logger.info("enqueued processing task for document %s", doc.id)
     return doc
 
 

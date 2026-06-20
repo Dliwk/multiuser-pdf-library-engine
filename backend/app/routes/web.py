@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -14,6 +16,7 @@ from app.services import users
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
+logger = logging.getLogger(__name__)
 
 
 def human_size(num: int) -> str:  # pyright: ignore[reportReturnType]
@@ -87,12 +90,13 @@ def logout():
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard(
     request: Request,
+    skipped: str = "",
     user: User = Depends(get_current_user_web),
     db: Session = Depends(get_db),
 ):
     documents = docs.list_documents(db, user)
     return templates.TemplateResponse(
-        request, "dashboard.html", {"user": user, "documents": documents}
+        request, "dashboard.html", {"user": user, "documents": documents, "skipped": skipped}
     )
 
 
@@ -102,12 +106,19 @@ def upload(
     user: User = Depends(get_current_user_web),
     db: Session = Depends(get_db),
 ):
+    skipped = []
     for file in files:
         data = file.file.read()
         if not data.startswith(b"%PDF"):
+            logger.warning("user %s uploaded non-PDF file %s, skipped", user.id, file.filename)
+            skipped.append(file.filename or "file")
             continue
         docs.save_document(db, user, file.filename or "document.pdf", data)
-    return RedirectResponse("/dashboard", status_code=303)
+
+    url = "/dashboard"
+    if skipped:
+        url += "?skipped=" + ", ".join(skipped)
+    return RedirectResponse(url, status_code=303)
 
 
 @router.post("/dashboard/delete/{doc_id}")

@@ -3,6 +3,8 @@
 {% block content %}
 <h1>Documents</h1>
 
+{% if skipped %}<p class="error">Skipped (not a PDF): {{ skipped }}</p>{% endif %}
+
 <form action="/dashboard/upload" method="post" enctype="multipart/form-data" class="upload">
   <input type="file" name="files" accept="application/pdf" multiple required>
   <button type="submit">Upload</button>
@@ -17,7 +19,10 @@
     <tr data-id="{{ d.id }}">
       <td>{{ d.filename }}</td>
       <td>{{ d.size | filesize }}</td>
-      <td class="status">{{ d.status }}</td>
+      <td class="status">
+        {{ d.status }}
+        {% if d.status == "error" and d.error %}<div class="error">{{ d.error }}</div>{% endif %}
+      </td>
       <td>{{ d.page_count if d.page_count is not none else "" }}</td>
       <td>{{ d.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
       <td>

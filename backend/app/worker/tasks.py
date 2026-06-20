@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def process_document(document_id: int):
+    logger.info("task started: process_document(%s)", document_id)
     db = SessionLocal()
     try:
         doc = db.get(Document, document_id)

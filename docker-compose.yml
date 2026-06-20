@@ -48,7 +48,7 @@ services:
       context: ./backend
       args:
         UID: ${UID:-1000}
-    command: rq worker pdf_processing
+    command: python -m app.worker
     env_file: .env
     volumes:
       - ./storage:/app/storage
