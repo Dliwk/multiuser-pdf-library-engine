@@ -9,9 +9,9 @@ from app.auth.deps import get_current_user_web
 from app.auth.security import create_access_token
 from app.db import get_db
 from app.models import User
-from app.routes.search import QUERY
-from app.schemas import SearchResult
+from app.services import collections as colls
 from app.services import documents as docs
+from app.services import search as search_svc
 from app.services import users
 
 router = APIRouter()
@@ -87,16 +87,33 @@ def logout():
     return response
 
 
+PAGE_SIZE = 20
+
+
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard(
     request: Request,
+    page: int = 1,
     skipped: str = "",
     user: User = Depends(get_current_user_web),
     db: Session = Depends(get_db),
 ):
-    documents = docs.list_documents(db, user)
+    page = max(page, 1)
+    total = docs.count_documents(db, user)
+    pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
+    documents = docs.list_documents(db, user, limit=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE)
+    collections = colls.list_collections(db, user)
     return templates.TemplateResponse(
-        request, "dashboard.html", {"user": user, "documents": documents, "skipped": skipped}
+        request,
+        "dashboard.html",
+        {
+            "user": user,
+            "documents": documents,
+            "skipped": skipped,
+            "collections": collections,
+            "page": page,
+            "pages": pages,
+        },
     )
 
 
@@ -150,13 +167,94 @@ def download(
 def search_page(
     request: Request,
     q: str = "",
+    collection_id: str | None = None,
     user: User = Depends(get_current_user_web),
     db: Session = Depends(get_db),
 ):
-    results = []
-    if q.strip():
-        rows = db.execute(QUERY, {"user_id": user.id, "q": q}).mappings().all()
-        results = [SearchResult(**row) for row in rows]
+    cid = int(collection_id) if collection_id else None
+    results = search_svc.search(db, user, q, cid)
+    collections = colls.list_collections(db, user)
+    collection_name = next((c.name for c in collections if c.id == cid), None)
     return templates.TemplateResponse(
-        request, "search.html", {"user": user, "q": q, "results": results}
+        request,
+        "search.html",
+        {
+            "user": user,
+            "q": q,
+            "results": results,
+            "collections": collections,
+            "collection_id": collection_id,
+            "collection_name": collection_name,
+        },
     )
+
+
+@router.post("/dashboard/add-to-collection/{doc_id}")
+def add_to_collection(
+    doc_id: int,
+    collection_id: int = Form(),
+    user: User = Depends(get_current_user_web),
+    db: Session = Depends(get_db),
+):
+    colls.add_document(db, user, collection_id, doc_id)
+    return RedirectResponse("/dashboard", status_code=303)
+
+
+@router.get("/collections", response_class=HTMLResponse)
+def collections_page(
+    request: Request,
+    user: User = Depends(get_current_user_web),
+    db: Session = Depends(get_db),
+):
+    collections = colls.list_collections(db, user)
+    return templates.TemplateResponse(
+        request, "collections.html", {"user": user, "collections": collections}
+    )
+
+
+@router.post("/collections")
+def create_collection(
+    name: str = Form(),
+    user: User = Depends(get_current_user_web),
+    db: Session = Depends(get_db),
+):
+    colls.create_collection(db, user, name)
+    return RedirectResponse("/collections", status_code=303)
+
+
+@router.post("/collections/{coll_id}/delete")
+def delete_collection(
+    coll_id: int,
+    user: User = Depends(get_current_user_web),
+    db: Session = Depends(get_db),
+):
+    colls.remove_collection(db, user, coll_id)
+    return RedirectResponse("/collections", status_code=303)
+
+
+@router.get("/collections/{coll_id}", response_class=HTMLResponse)
+def collection_detail(
+    request: Request,
+    coll_id: int,
+    user: User = Depends(get_current_user_web),
+    db: Session = Depends(get_db),
+):
+    coll = colls.get_collection(db, user, coll_id)
+    if coll is None:
+        raise HTTPException(status_code=404, detail="Collection not found")
+    return templates.TemplateResponse(
+        request,
+        "collection_detail.html",
+        {"user": user, "collection": coll},
+    )
+
+
+@router.post("/collections/{coll_id}/remove/{doc_id}")
+def collection_remove(
+    coll_id: int,
+    doc_id: int,
+    user: User = Depends(get_current_user_web),
+    db: Session = Depends(get_db),
+):
+    colls.remove_document(db, user, coll_id, doc_id)
+    return RedirectResponse(f"/collections/{coll_id}", status_code=303)

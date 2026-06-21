@@ -30,6 +30,17 @@
         <form action="/dashboard/delete/{{ d.id }}" method="post" class="inline">
           <button type="submit">Delete</button>
         </form>
+        {% if collections %}
+        <form action="/dashboard/add-to-collection/{{ d.id }}" method="post" class="inline">
+          <select name="collection_id" required>
+            <option value="" disabled selected>Add to…</option>
+            {% for c in collections %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Add</button>
+        </form>
+        {% endif %}
       </td>
     </tr>
     {% else %}
@@ -37,6 +48,14 @@
     {% endfor %}
   </tbody>
 </table>
+
+{% if pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}<a href="/dashboard?page={{ page - 1 }}">Prev</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="/dashboard?page={{ page + 1 }}">Next</a>{% endif %}
+</div>
+{% endif %}
 
 <script src="/static/app.js"></script>
 {% endblock %}

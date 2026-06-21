@@ -84,3 +84,10 @@ th, td {
 .fragment {
   margin-top: 4px;
 }
+
+.pagination {
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}

@@ -1,3 +1,4 @@
+import html
 import logging
 import os
 
@@ -33,7 +34,7 @@ def process_document(document_id: int):
                         user_id=doc.user_id,
                         page_no=page_no,
                         para_no=para_no,
-                        text=text,
+                        text=html.escape(text),
                     )
                 )
 

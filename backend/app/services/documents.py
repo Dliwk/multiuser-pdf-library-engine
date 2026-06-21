@@ -1,11 +1,11 @@
 import logging
 import os
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import Chunk, Document, User
+from app.models import Chunk, Document, User, collection_documents
 from app.queue import task_queue
 from app.worker.tasks import process_document
 
@@ -33,14 +33,24 @@ def save_document(db: Session, user: User, filename: str, data: bytes) -> Docume
     return doc
 
 
-def list_documents(db: Session, user: User) -> list[Document]:
-    return list(
-        db.scalars(
-            select(Document)
-            .where(Document.user_id == user.id)
-            .order_by(Document.created_at.desc())
-        ).all()
+def list_documents(
+    db: Session, user: User, limit: int | None = None, offset: int = 0
+) -> list[Document]:
+    query = (
+        select(Document)
+        .where(Document.user_id == user.id)
+        .order_by(Document.created_at.desc())
+        .offset(offset)
     )
+    if limit is not None:
+        query = query.limit(limit)
+    return list(db.scalars(query).all())
+
+
+def count_documents(db: Session, user: User) -> int:
+    return db.scalar(
+        select(func.count()).select_from(Document).where(Document.user_id == user.id)
+    ) or 0
 
 
 def get_document(db: Session, user: User, doc_id: int) -> Document | None:
@@ -55,6 +65,7 @@ def remove_document(db: Session, user: User, doc_id: int) -> bool:
     if doc is None:
         return False
     db.execute(delete(Chunk).where(Chunk.document_id == doc.id))
+    db.execute(delete(collection_documents).where(collection_documents.c.document_id == doc.id))
     db.delete(doc)
     db.commit()
     path = _path(user.id, doc_id)

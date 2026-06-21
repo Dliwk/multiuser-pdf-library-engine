@@ -1,6 +1,7 @@
 from redis import Redis
 from rq import Queue, Worker
 
+import app.worker.tasks  # noqa: F401  preload heavy imports so forked jobs inherit them
 from app.config import settings
 from app.logging_conf import setup_logging
 

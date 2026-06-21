@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ collection.name }}{% endblock %}
+{% block content %}
+<h1>{{ collection.name }}</h1>
+<p><a href="/search?collection_id={{ collection.id }}">Search in this collection</a></p>
+<p>Add documents from the <a href="/dashboard">Documents</a> page.</p>
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for d in collection.documents %}
+    <tr>
+      <td>{{ d.filename }}</td>
+      <td>{{ d.status }}</td>
+      <td>
+        <a href="/dashboard/download/{{ d.id }}">Download</a>
+        <form action="/collections/{{ collection.id }}/remove/{{ d.id }}" method="post" class="inline">
+          <button type="submit">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">No documents in this collection.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
