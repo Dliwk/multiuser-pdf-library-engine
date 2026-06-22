@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" font-family="sans-serif" font-size="14">
+  <style>
+    .box { fill: #f5f7fa; stroke: #4a6fa5; stroke-width: 2; rx: 8; }
+    .store { fill: #fff4e6; stroke: #c97a2b; stroke-width: 2; rx: 8; }
+    .label { fill: #222; text-anchor: middle; }
+    .sub { fill: #666; font-size: 11px; text-anchor: middle; }
+    .edge { stroke: #888; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+    .elabel { fill: #555; font-size: 11px; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#888"/>
+    </marker>
+  </defs>
+
+  <!-- Browser -->
+  <rect class="box" x="40" y="40" width="160" height="60" rx="8"/>
+  <text class="label" x="120" y="66">Browser</text>
+  <text class="sub" x="120" y="84">Jinja templates / UI</text>
+
+  <!-- FastAPI -->
+  <rect class="box" x="300" y="30" width="180" height="80" rx="8"/>
+  <text class="label" x="390" y="58">FastAPI (api)</text>
+  <text class="sub" x="390" y="76">routes: web, auth,</text>
+  <text class="sub" x="390" y="90">documents, search, collections</text>
+
+  <!-- Worker -->
+  <rect class="box" x="300" y="300" width="180" height="80" rx="8"/>
+  <text class="label" x="390" y="330">RQ Worker</text>
+  <text class="sub" x="390" y="348">tasks: extract pages</text>
+  <text class="sub" x="390" y="362">PyMuPDF, chunk text</text>
+
+  <!-- Postgres -->
+  <rect class="store" x="580" y="40" width="150" height="70" rx="8"/>
+  <text class="label" x="655" y="68">PostgreSQL</text>
+  <text class="sub" x="655" y="86">users, documents,</text>
+  <text class="sub" x="655" y="100">chunks (tsvector)</text>
+
+  <!-- Redis -->
+  <rect class="store" x="580" y="200" width="150" height="60" rx="8"/>
+  <text class="label" x="655" y="226">Redis</text>
+  <text class="sub" x="655" y="244">RQ job queue</text>
+
+  <!-- Storage -->
+  <rect class="store" x="40" y="300" width="160" height="60" rx="8"/>
+  <text class="label" x="120" y="326">Storage</text>
+  <text class="sub" x="120" y="344">PDF files (bind mount)</text>
+
+  <!-- Edges -->
+  <path class="edge" d="M200,70 L300,70"/>
+  <text class="elabel" x="250" y="62">HTTP</text>
+
+  <path class="edge" d="M480,60 L580,70"/>
+  <text class="elabel" x="530" y="52">SQL / FTS</text>
+
+  <path class="edge" d="M480,95 L580,215"/>
+  <text class="elabel" x="560" y="150">enqueue</text>
+
+  <path class="edge" d="M580,235 L480,330"/>
+  <text class="elabel" x="510" y="300">dequeue</text>
+
+  <path class="edge" d="M480,340 L580,90"/>
+  <text class="elabel" x="555" y="270">write chunks</text>
+
+  <path class="edge" d="M300,340 L200,335"/>
+  <text class="elabel" x="250" y="328">read PDF</text>
+
+  <path class="edge" d="M120,300 L300,110"/>
+  <text class="elabel" x="175" y="210">save / serve PDF</text>
+</svg>
